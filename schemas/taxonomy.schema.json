@@ -1,0 +1,330 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-benchmark.local/schemas/taxonomy.schema.json",
+  "title": "Personal Benchmark Taxonomy Council Artifacts",
+  "description": "Structural contract for the neutral brief, per-identity proposals, and the deterministically merged taxonomy. This schema documents the shape produced by personal_benchmark.taxonomy; it is not executed against a JSON Schema validator by that module, which is pure standard library.",
+  "$defs": {
+    "identity": {
+      "type": "string",
+      "enum": ["codex", "claude", "grok"]
+    },
+    "approvalStatus": {
+      "type": "string",
+      "enum": ["AWAITING_USER_APPROVAL", "APPROVED"]
+    },
+    "sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["LOW", "MEDIUM", "HIGH"]
+    },
+    "professionalRole": {
+      "type": "string",
+      "enum": ["IMPLEMENTER", "RESEARCHER", "REVIEWER", "PLANNER", "TROUBLESHOOTER", "COMMUNICATOR", "OPERATOR"]
+    },
+    "workMode": {
+      "type": "string",
+      "enum": ["GREENFIELD", "MODIFY_EXISTING", "DIAGNOSTIC", "ADVISORY", "ONGOING_STEWARDSHIP"]
+    },
+    "abstractCapability": {
+      "type": "string",
+      "enum": [
+        "LONG_CONTEXT_SYNTHESIS", "TOOL_OR_CODE_EXECUTION", "MULTI_TURN_STATE_TRACKING",
+        "GROUNDED_RETRIEVAL", "QUANTITATIVE_REASONING", "STRUCTURED_OUTPUT_PRODUCTION"
+      ]
+    },
+    "artifactClass": {
+      "type": "string",
+      "enum": [
+        "CODE_CHANGE", "TEST_OUTPUT", "LOG_EXCERPT", "DOCUMENT_DRAFT", "PLAN_OUTLINE",
+        "DATA_TABLE", "CONFIG_FILE", "COMMAND_TRANSCRIPT", "DIAGRAM_OR_SCHEMA"
+      ]
+    },
+    "difficultyBand": {
+      "type": "string",
+      "enum": ["SOLID", "UNSOLID", "SHAKY"]
+    },
+    "difficultyVariant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["band", "natural_language_prompt", "considerations"],
+      "properties": {
+        "band": { "$ref": "#/$defs/difficultyBand" },
+        "natural_language_prompt": { "type": "string", "minLength": 1 },
+        "considerations": { "type": "string", "minLength": 1 }
+      }
+    },
+    "useCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key", "title", "description", "roles", "modes", "capabilities", "artifact_classes",
+        "objective_observables", "difficulty_variants", "exclusions", "provider_bias_risks"
+      ],
+      "properties": {
+        "key": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "roles": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/professionalRole" } },
+        "modes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/workMode" } },
+        "capabilities": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/abstractCapability" } },
+        "artifact_classes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/artifactClass" } },
+        "objective_observables": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "difficulty_variants": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": { "$ref": "#/$defs/difficultyVariant" }
+        },
+        "exclusions": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "provider_bias_risks": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "tags": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "useCaseFamily": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cluster_key", "title", "domain_hierarchy", "use_cases"],
+      "properties": {
+        "cluster_key": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "domain_hierarchy": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "use_cases": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/useCase" }
+        }
+      }
+    },
+    "domainProposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["domain", "families"],
+      "properties": {
+        "domain": {
+          "type": "string",
+          "enum": [
+            "Paper and evidence research",
+            "GitHub/open-source research",
+            "Prompt optimization",
+            "Prompt generation",
+            "LLM/RAG/agent evaluation",
+            "ML/DL POC",
+            "ML/DL production and MLOps",
+            "Python engineering",
+            "Data analysis",
+            "Experimentation and causal analysis",
+            "Data pipeline architecture",
+            "Data quality, governance, and privacy",
+            "Database architecture",
+            "Reliability, security, and cost engineering",
+            "Technical and operational documentation"
+          ]
+        },
+        "families": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/useCaseFamily" }
+        }
+      }
+    },
+    "neutralBriefRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "text", "content_hash", "schema_hash", "approval_status"],
+      "properties": {
+        "path": { "type": "string" },
+        "text": { "type": "string" },
+        "content_hash": { "$ref": "#/$defs/sha256Hex" },
+        "schema_hash": { "$ref": "#/$defs/sha256Hex" },
+        "approval_status": { "$ref": "#/$defs/approvalStatus" },
+        "approved_by": { "type": ["string", "null"] },
+        "approved_at": { "type": ["string", "null"] }
+      }
+    },
+    "taxonomyProposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["identity", "brief_hash", "domains"],
+      "properties": {
+        "identity": { "$ref": "#/$defs/identity" },
+        "brief_hash": { "$ref": "#/$defs/sha256Hex" },
+        "domains": {
+          "type": "array",
+          "minItems": 15,
+          "maxItems": 15,
+          "items": { "$ref": "#/$defs/domainProposal" }
+        }
+      }
+    },
+    "wordingVariant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["identity", "title"],
+      "properties": {
+        "identity": { "$ref": "#/$defs/identity" },
+        "title": { "type": "string" }
+      }
+    },
+    "dissentEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["identity", "wording", "severity"],
+      "properties": {
+        "identity": { "$ref": "#/$defs/identity" },
+        "wording": { "type": "string" },
+        "severity": { "$ref": "#/$defs/severity" }
+      }
+    },
+    "reviewRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reviewer", "proposal_identity", "note"],
+      "properties": {
+        "reviewer": { "$ref": "#/$defs/identity" },
+        "proposal_identity": { "$ref": "#/$defs/identity" },
+        "note": { "$ref": "https://personal-benchmark.local/schemas/design-review.schema.json#/$defs/reviewNote" }
+      }
+    },
+    "humanResolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["domain", "cluster_key", "resolved_by", "resolution", "resolved_at"],
+      "properties": {
+        "domain": { "type": "string" },
+        "cluster_key": { "type": "string" },
+        "resolved_by": { "type": "string", "minLength": 1 },
+        "resolution": { "type": "string", "minLength": 1 },
+        "resolved_at": { "type": "string" }
+      }
+    },
+    "mergedUseCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key", "canonical_title", "canonical_description", "contributing_identities",
+        "roles", "modes", "capabilities", "artifact_classes", "objective_observables",
+        "difficulty_variants", "exclusions", "provider_bias_risks"
+      ],
+      "properties": {
+        "key": { "type": "string" },
+        "canonical_title": { "type": "string" },
+        "canonical_description": { "type": "string" },
+        "contributing_identities": { "type": "array", "items": { "$ref": "#/$defs/identity" } },
+        "roles": { "type": "array", "items": { "$ref": "#/$defs/professionalRole" } },
+        "modes": { "type": "array", "items": { "$ref": "#/$defs/workMode" } },
+        "capabilities": { "type": "array", "items": { "$ref": "#/$defs/abstractCapability" } },
+        "artifact_classes": { "type": "array", "items": { "$ref": "#/$defs/artifactClass" } },
+        "objective_observables": { "type": "array", "items": { "type": "string" } },
+        "difficulty_variants": { "type": "array", "items": { "$ref": "#/$defs/difficultyVariant" } },
+        "exclusions": { "type": "array", "items": { "type": "string" } },
+        "provider_bias_risks": { "type": "array", "items": { "type": "string" } },
+        "tags": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "mergedFamily": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "item_id", "domain", "cluster_key", "domain_hierarchy", "canonical_title",
+        "contributing_identities", "wording_variants", "use_cases", "accepted",
+        "acceptance_basis", "merge_rationale", "review_records", "brief_hash", "version",
+        "dissent", "human_resolutions", "frozen_at"
+      ],
+      "properties": {
+        "item_id": { "$ref": "#/$defs/sha256Hex" },
+        "domain": { "type": "string" },
+        "cluster_key": { "type": "string" },
+        "domain_hierarchy": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "canonical_title": { "type": "string" },
+        "contributing_identities": { "type": "array", "items": { "$ref": "#/$defs/identity" } },
+        "wording_variants": { "type": "array", "items": { "$ref": "#/$defs/wordingVariant" } },
+        "use_cases": { "type": "array", "items": { "$ref": "#/$defs/mergedUseCase" } },
+        "accepted": { "type": "boolean" },
+        "acceptance_basis": {
+          "type": "string",
+          "enum": ["MULTI_PROPOSER", "REVIEWER_CONSENSUS", "UNRESOLVED"]
+        },
+        "merge_rationale": { "type": "string", "minLength": 1 },
+        "review_records": { "type": "array", "items": { "$ref": "#/$defs/reviewRecord" } },
+        "brief_hash": { "$ref": "#/$defs/sha256Hex" },
+        "version": { "type": "string" },
+        "dissent": { "type": "array", "items": { "$ref": "#/$defs/dissentEntry" } },
+        "human_resolutions": { "type": "array", "items": { "$ref": "#/$defs/humanResolution" } },
+        "frozen_at": { "type": ["string", "null"] }
+      }
+    },
+    "mergedTaxonomy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["brief_hash", "version", "families", "minority_reports"],
+      "properties": {
+        "brief_hash": { "$ref": "#/$defs/sha256Hex" },
+        "version": { "type": "string" },
+        "families": { "type": "array", "items": { "$ref": "#/$defs/mergedFamily" } },
+        "minority_reports": { "type": "array", "items": { "$ref": "#/$defs/mergedFamily" } }
+      }
+    },
+    "biasWarning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ratio", "threshold", "triggered", "accepted_count", "sole_origin_count"],
+      "properties": {
+        "ratio": { "type": "number", "minimum": 0, "maximum": 1 },
+        "threshold": { "type": "number", "minimum": 0, "maximum": 1 },
+        "triggered": { "type": "boolean" },
+        "accepted_count": { "type": "integer", "minimum": 0 },
+        "sole_origin_count": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "frozenTaxonomy": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "'version' is deliberately absent here: personal_benchmark.taxonomy.FrozenTaxonomy exposes it as a read-only property mirroring taxonomy.version, not a second stored field, so the persisted JSON has exactly one version value (nested under 'taxonomy').",
+      "required": [
+        "taxonomy", "content_hash", "brief_hash", "schema_hash",
+        "approved_by", "frozen_at", "bias_warning", "human_resolutions"
+      ],
+      "properties": {
+        "taxonomy": { "$ref": "#/$defs/mergedTaxonomy" },
+        "content_hash": { "$ref": "#/$defs/sha256Hex" },
+        "brief_hash": { "$ref": "#/$defs/sha256Hex" },
+        "schema_hash": { "$ref": "#/$defs/sha256Hex" },
+        "approved_by": { "type": "string", "minLength": 1 },
+        "frozen_at": { "type": "string" },
+        "bias_warning": { "$ref": "#/$defs/biasWarning" },
+        "human_resolutions": { "type": "array", "items": { "$ref": "#/$defs/humanResolution" } }
+      }
+    },
+    "gapBrief": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "reason", "content_hash"],
+      "properties": {
+        "text": { "type": "string" },
+        "reason": { "type": "string" },
+        "content_hash": { "$ref": "#/$defs/sha256Hex" }
+      }
+    },
+    "gapProposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["identity", "gap_brief_hash", "domain", "families"],
+      "properties": {
+        "identity": { "$ref": "#/$defs/identity" },
+        "gap_brief_hash": { "$ref": "#/$defs/sha256Hex" },
+        "domain": { "type": "string" },
+        "families": { "type": "array", "items": { "$ref": "#/$defs/useCaseFamily" } }
+      }
+    }
+  },
+  "oneOf": [
+    { "$ref": "#/$defs/neutralBriefRecord" },
+    { "$ref": "#/$defs/taxonomyProposal" },
+    { "$ref": "#/$defs/mergedTaxonomy" },
+    { "$ref": "#/$defs/frozenTaxonomy" },
+    { "$ref": "#/$defs/gapBrief" },
+    { "$ref": "#/$defs/gapProposal" }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-benchmark.local/schemas/design-review.schema.json",
+  "title": "Personal Benchmark Cross-Review Artifact",
+  "description": "Structural contract for a single cross-review: one identity reviewing another identity's taxonomy proposal, plus the invariants the full six-review set must satisfy. This schema documents the shape produced by personal_benchmark.taxonomy.DesignReview; it is not executed against a JSON Schema validator by that module, which is pure standard library -- the six-review completeness and no-self-review invariants are enforced in code by validate_cross_reviews and DesignReview.__post_init__.",
+  "$defs": {
+    "identity": {
+      "type": "string",
+      "enum": ["codex", "claude", "grok"]
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["LOW", "MEDIUM", "HIGH"]
+    },
+    "reviewAction": {
+      "type": "string",
+      "enum": [
+        "ACCEPT",
+        "FLAG_VENDOR_BIAS",
+        "FLAG_SCOPE",
+        "FLAG_DUPLICATE",
+        "FLAG_AMBIGUITY",
+        "FLAG_UNGRADABLE",
+        "PROPOSE_REPHRASE",
+        "PROPOSE_SPLIT",
+        "PROPOSE_MERGE",
+        "PROPOSE_DROP",
+        "PROPOSE_COVERAGE"
+      ]
+    },
+    "reviewNote": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target_domain", "target_cluster_key", "action", "rationale"],
+      "properties": {
+        "target_domain": { "type": "string", "minLength": 1 },
+        "target_cluster_key": { "type": "string", "minLength": 1 },
+        "action": { "$ref": "#/$defs/reviewAction" },
+        "rationale": { "type": "string", "minLength": 1 },
+        "severity": {
+          "anyOf": [{ "$ref": "#/$defs/severity" }, { "type": "null" }]
+        }
+      },
+      "if": {
+        "properties": { "action": { "const": "FLAG_VENDOR_BIAS" } }
+      },
+      "then": {
+        "properties": { "severity": { "$ref": "#/$defs/severity" } },
+        "required": ["severity"]
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["reviewer", "proposal_identity", "brief_hash", "notes"],
+  "properties": {
+    "reviewer": { "$ref": "#/$defs/identity" },
+    "proposal_identity": { "$ref": "#/$defs/identity" },
+    "brief_hash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "notes": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/reviewNote" }
+    }
+  },
+  "x-council-invariants": {
+    "review_count": 6,
+    "no_self_review": "reviewer != proposal_identity, enforced by DesignReview.__post_init__ (plain JSON Schema cannot compare two sibling property values without the $data extension)",
+    "description": "Across one brief hash, exactly six DesignReview objects must exist: every one of the three identities (codex, claude, grok) reviews the other two identities' proposals exactly once each. Enforced by personal_benchmark.taxonomy.validate_cross_reviews."
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-benchmark.local/schemas/provider.schema.json",
+  "title": "ProviderDefinition",
+  "description": "Declarative provider adapter definition for the personal benchmark harness. Providers receive only opaque CanonicalRequest objects and must not embed rubric or success criteria.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["provider_id", "kind"],
+  "properties": {
+    "provider_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable provider identifier (e.g. codex, claude, grok, fake)."
+    },
+    "id": {
+      "type": "string",
+      "description": "Optional alias for provider_id."
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["structured_cli", "acp", "fake", "deterministic"],
+      "description": "Adapter implementation family."
+    },
+    "type": {
+      "type": "string",
+      "description": "Optional alias for kind."
+    },
+    "command": {
+      "oneOf": [
+        { "type": "string" },
+        {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        }
+      ],
+      "description": "Structured CLI / ACP command template."
+    },
+    "cli": {
+      "oneOf": [
+        { "type": "string" },
+        { "type": "array", "items": { "type": "string" } }
+      ]
+    },
+    "model_map": {
+      "type": "object",
+      "additionalProperties": { "type": "string" },
+      "description": "Map from harness model profiles to provider-native model ids."
+    },
+    "capabilities": {
+      "type": "array",
+      "items": { "type": "string" },
+      "uniqueItems": true,
+      "description": "Declared runtime capabilities used for pre-execution matching."
+    },
+    "auth_env": {
+      "type": ["string", "null"],
+      "description": "Environment variable probed for authentication."
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}

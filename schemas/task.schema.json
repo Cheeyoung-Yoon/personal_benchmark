@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://personal-benchmark.local/schemas/task.schema.json",
+  "title": "Task",
+  "description": "Provider-free task definition. Tasks are independent of providers and models; freezing seals content hashes and Merkle roots.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_id",
+    "title",
+    "domain",
+    "canonical_messages",
+    "solid",
+    "unsolid",
+    "shaky"
+  ],
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "id": {
+      "type": "string",
+      "description": "Optional alias for task_id."
+    },
+    "title": { "type": "string" },
+    "domain": { "type": "string" },
+    "canonical_messages": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/message" }
+    },
+    "messages": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/message" },
+      "description": "Alias for canonical_messages."
+    },
+    "solid": { "$ref": "#/$defs/promptVariant" },
+    "unsolid": { "$ref": "#/$defs/promptVariant" },
+    "shaky": { "$ref": "#/$defs/promptVariant" },
+    "fixtures": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/fixture" }
+    },
+    "oracle_answer": {
+      "type": "object",
+      "description": "Ground-truth answer payload; never sent to providers as success criteria."
+    },
+    "capabilities": {
+      "type": "array",
+      "items": { "type": "string" },
+      "uniqueItems": true
+    },
+    "artifact_contract": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/artifactSpec" }
+    },
+    "validators": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/validatorSpec" }
+    },
+    "tools": {
+      "type": "array",
+      "items": { "type": "object" }
+    },
+    "task_parameters": {
+      "type": "object",
+      "description": "Opaque parameters included in CanonicalRequest (no rubric keys)."
+    },
+    "rubric_ref": {
+      "type": ["string", "null"],
+      "description": "Optional opaque future rubric id; body is never attached to provider requests."
+    },
+    "metadata": { "type": "object" }
+  },
+  "$defs": {
+    "message": {
+      "type": "object",
+      "required": ["role", "content"],
+      "properties": {
+        "role": { "type": "string" },
+        "content": {}
+      },
+      "additionalProperties": true
+    },
+    "promptVariant": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["messages"],
+          "properties": {
+            "label": { "type": "string" },
+            "messages": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/message" }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "array",
+          "items": { "$ref": "#/$defs/message" }
+        }
+      ]
+    },
+    "fixture": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "path": { "type": ["string", "null"] },
+        "content_hash": { "type": ["string", "null"] },
+        "media_type": { "type": ["string", "null"] },
+        "inline": { "type": ["object", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "artifactSpec": {
+      "type": "object",
+      "required": ["name", "media_type"],
+      "properties": {
+        "name": { "type": "string" },
+        "media_type": { "type": "string" },
+        "required": { "type": "boolean", "default": true },
+        "schema_ref": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "validatorSpec": {
+      "type": "object",
+      "required": ["name", "kind"],
+      "properties": {
+        "name": { "type": "string" },
+        "kind": { "type": "string" },
+        "params": { "type": "object" }
+      },
+      "additionalProperties": false
+    }
+  }
+}
